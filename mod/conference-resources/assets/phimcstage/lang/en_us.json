@@ -1,0 +1,7 @@
+{
+  "block.phimcstage.screen": "Conference LED Panel",
+  "block.phimcstage.speaker": "Spatial Stage Speaker",
+  "itemGroup.phimcstage.conference": "PhiMC Conference",
+  "key.phimcstage.control": "Conference control",
+  "category.phimcstage": "PhiMC Conference"
+}

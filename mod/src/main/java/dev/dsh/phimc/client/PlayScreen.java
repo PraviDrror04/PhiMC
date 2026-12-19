@@ -886,12 +886,21 @@ public class PlayScreen extends Screen {
         int gap = 16;
         int x = w / 2 - (bw * 2 + gap) / 2;
         int y = h / 2 + 78;
+        if (dev.dsh.phimc.PhiMC.conferenceMode) {
+            bw = Math.max(60, Math.min(140, (w - 36) / 2));
+            x = w / 2 - (bw * 2 + gap) / 2;
+            y = Math.max(4, h - bh - 10);
+        }
         out.add(new Btn(x, y, x + bw, y + bh, "重来", Action.RESTART));
         out.add(new Btn(x + bw + gap, y, x + bw * 2 + gap, y + bh, "退出", Action.EXIT));
         return out;
     }
 
     private void drawResult(DrawContext ctx, int w, int h, int mouseX, int mouseY, Engine engine) {
+        if (dev.dsh.phimc.PhiMC.conferenceMode) {
+            drawConferenceResult(ctx,w,h,mouseX,mouseY,engine);
+            return;
+        }
         MinecraftClient mc = MinecraftClient.getInstance();
         ctx.fill(0, 0, w, h, 0xCC000000);
         int cx = w / 2;
@@ -960,6 +969,42 @@ public class PlayScreen extends Screen {
     }
 
     /** 结算界面的一行居中文字。 */
+    /** Independent conference result layout, preserving the engine and other two skins. */
+    private void drawConferenceResult(DrawContext ctx,int w,int h,int mouseX,int mouseY,Engine e) {
+        MinecraftClient mc=MinecraftClient.getInstance();
+        int cw=Math.min(w-16,460), x=(w-cw)/2, bottom=h-44;
+        int top=Math.max(4, Math.min(22, (h-160)/3));
+        ctx.fill(0,0,w,h,0xF00A111B);
+        if(bottom<=top+40){ for(Btn b:resultButtons(w,h))drawButton(ctx,mc,b,b.hit(mouseX,mouseY));return; }
+        ctx.fill(x,top,x+cw,bottom,0xFF162330);
+        ctx.fill(x,top,x+cw,top+2,0xFF43D6C9);
+        ctx.drawText(mc.textRenderer,"CONFERENCE   /   RESULT",x+8,top+8,0xFF7EE8D9,false);
+        String title=truncateToWidth(mc,session.songTitle()+"  ·  "+session.songLevel(),cw-16);
+        ctx.drawText(mc.textRenderer,title,x+8,top+20,0xFFB7C6D4,false);
+        String score=String.format("%07d",e.score());
+        RenderCompat.Transform ms=RenderCompat.transform(ctx);
+        int sz=bottom-top>108?3:2;
+        ms.push();ms.scale(sz,sz);
+        ctx.drawCenteredTextWithShadow(mc.textRenderer,score,w/(2*sz),(top+35)/sz,0xFFF3F8FF);
+        ms.pop();
+        int statY=top+35+sz*10+3;
+        if(statY+10<bottom){
+            String line=e.rank()+"   |   "+String.format("%.2f%%",e.accuracy()*100)+"   |   "+e.maxCombo()+"/"+e.total();
+            ctx.drawCenteredTextWithShadow(mc.textRenderer,line,w/2,statY,0xFF86E9DC);
+        }
+        int statRow=statY+15;
+        if(statRow+16<bottom){
+            String[] labels={"PERFECT","GOOD","BAD","MISS"};
+            int[] values={e.perfect(),e.good(),e.bad(),e.miss()};
+            int cell=cw/4;
+            for(int n=0;n<4;n++){
+                int a=x+n*cell;ctx.fill(a+3,statRow,a+cell-3,statRow+18,0xFF233443);
+                ctx.drawCenteredTextWithShadow(mc.textRenderer,labels[n]+" "+values[n],a+cell/2,statRow+5,0xFFE1EEF4);
+            }
+        }
+        for(Btn b:resultButtons(w,h))drawButton(ctx,mc,b,b.hit(mouseX,mouseY));
+    }
+
     private void drawRow(DrawContext ctx, MinecraftClient mc, int cx, int y, String text, int color) {
         ctx.drawCenteredTextWithShadow(mc.textRenderer, Text.literal(text), cx, y, color);
     }

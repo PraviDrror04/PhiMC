@@ -1648,7 +1648,7 @@ public class SongSelectScreen extends Screen {
                     + " · 第 " + (page + 1) + "/" + pages + " 页 · "
                     // 打歌 only：没有解锁 / 商店 / 奖励，副标题直接说明「成绩落在哪」
                     + (PhiMC.onlyMode
-                            ? "纯客户端 · 成绩保存在本地 · ↑↓/滚轮/点击切换 · 回车开始 · Esc 返回"
+                            ? (PhiMC.conferenceMode ? "大会版 · F8 场馆控制台 · V 曲库 · 练习成绩本地保存" : "纯客户端 · 成绩保存在本地 · ↑↓/滚轮/点击切换 · 回车开始 · Esc 返回")
                             : "未解锁的谱面不能开始 · ↑↓/滚轮/点击切换 · 回车开始 · Esc "
                                     + (backTo == null ? "返回" : "去商店"));
         }

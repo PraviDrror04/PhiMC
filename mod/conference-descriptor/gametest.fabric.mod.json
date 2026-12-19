@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "phimcconference",
+  "version": "${mod_version}",
+  "name": "PhiMC Conference",
+  "description": "PhiMC 大会版 · 世界内拼接屏、空间音响、直播与比赛管理（非官方项目）",
+  "authors": [
+    "nomine23"
+  ],
+  "license": "GPL-3.0-only",
+  "icon": "assets/phimc/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.dsh.phimc.conference.ConferenceMod"
+    ],
+    "client": [
+      "dev.dsh.phimc.conference.ConferenceClient"
+    ],
+    "fabric-gametest": [
+      "dev.dsh.phimc.conference.StageGameTest"
+    ]
+  },
+  "breaks": {
+    "phimc": "*",
+    "phimcplayer": "*"
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

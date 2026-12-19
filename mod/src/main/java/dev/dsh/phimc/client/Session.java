@@ -362,6 +362,9 @@ public final class Session {
         profile.autoplay(on);
     }
 
+    /** Tournament entry: disable autoplay for this session without editing player preferences. */
+    public void conferenceManualPlay() { this.autoplay = false; }
+
     public boolean finished() {
         return finished;
     }
@@ -470,6 +473,18 @@ public final class Session {
 
     private static String keyOf(SongEntry entry) {
         return entry.path.getFileName().toString();
+    }
+
+    /** Read-only tap for conference mode. No input/score state is changed. */
+    public double conferenceAudioPosition() {
+        return playing && !paused && audioOk && audio instanceof WavSource
+                ? audio.positionSeconds() : -1.0;
+    }
+
+    public byte[] conferenceAudio(long firstSample, int samples) {
+        AudioSource source = audio;
+        return playing && !paused && audioOk && source instanceof WavSource wav
+                ? wav.conferencePcm(firstSample, samples, 24000) : new byte[0];
     }
 
     public double seconds() {

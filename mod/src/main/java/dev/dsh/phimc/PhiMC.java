@@ -42,6 +42,10 @@ public final class PhiMC {
      */
     public static volatile boolean onlyMode;
 
+    /** Set only by the conference client entry point. */
+    public static volatile boolean conferenceMode;
+
+
     private PhiMC() {
     }
 
