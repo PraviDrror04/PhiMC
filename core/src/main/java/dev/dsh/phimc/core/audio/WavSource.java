@@ -59,7 +59,33 @@ public final class WavSource implements AudioSource {
     private volatile String lastError;
 
     private volatile byte[] pcm;
-    private AudioFormat format;
+    private volatile AudioFormat format;
+
+    /** Conference audio tap: copy a bounded, downmixed interval from the decoded song.
+     *  Does not alter the playback device or clock. Samples outside the song are silent. */
+    public byte[] conferencePcm(long firstSample, int samples, int rate) {
+        if (firstSample < 0 || samples <= 0 || samples > 4800 || rate != 24000) return new byte[0];
+        AudioFormat fmt = format;
+        byte[] data = pcm;
+        if (fmt == null || data == null || fmt.getSampleSizeInBits() != 16 || fmt.isBigEndian()
+                || fmt.getChannels() <= 0 || fmt.getFrameSize() < fmt.getChannels() * 2) return new byte[0];
+        byte[] out = new byte[samples * 2];
+        int frames = data.length / fmt.getFrameSize();
+        for (int i = 0; i < samples; i++) {
+            long frame = (long) ((firstSample + i) * ((double) fmt.getSampleRate() / rate));
+            if (frame < 0 || frame >= frames) continue;
+            int off = (int) frame * fmt.getFrameSize();
+            int sum = 0;
+            for (int ch = 0; ch < fmt.getChannels(); ch++) {
+                int j = off + ch * 2;
+                sum += (short) ((data[j] & 255) | (data[j + 1] << 8));
+            }
+            int mono = sum / fmt.getChannels();
+            out[2 * i] = (byte) mono;
+            out[2 * i + 1] = (byte) (mono >> 8);
+        }
+        return out;
+    }
 
     @Override
     public void play(AudioSource.Payload payload) throws Exception {

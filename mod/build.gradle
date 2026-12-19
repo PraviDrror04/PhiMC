@@ -205,3 +205,50 @@ if (liteEnabled) {
     logger.lifecycle("[phimc] lite 变体已启用（${mcVersion}）：assemble 会额外产出 phimcplayer-${mcVersion}.jar")
 }
 
+
+// PhiMC Conference: the initial 1.21.1 release has deliberately isolated MC API code.
+// Only this node sees the new classes/resources; other versions remain unchanged.
+if (mcVersion.toString() == '1.21.1') {
+    sourceSets.main.java.srcDir(new File(modDir, 'conference-src/main/java'))
+    def conferenceDescriptor = new File(modDir, 'conference-descriptor/fabric.mod.json')
+    tasks.register('conferenceJar', Jar) { Jar t ->
+        t.group = 'build'
+        t.description = 'PhiMC Conference (1.21.1) standalone variant'
+        t.dependsOn tasks.named('remapJar')
+        t.archiveBaseName = 'phimcconference'
+        t.archiveVersion = mcVersion
+        t.destinationDirectory = layout.buildDirectory.dir('libs')
+        t.from(tasks.named('remapJar').flatMap { it.archiveFile }.map { zipTree(it) }) {
+            exclude 'META-INF/MANIFEST.MF'
+            exclude 'fabric.mod.json'
+            // The conference variant never registers survival items.
+            exclude 'data/phimc/**'
+            exclude 'dev/dsh/phimc/conference/StageGameTest.class'
+        }
+        t.from(new File(modDir, 'conference-resources'))
+        t.from(conferenceDescriptor) { expand('mod_version': modVersion) }
+    }
+    tasks.register('conferenceGameTestJar', Jar) { Jar t ->
+        t.group = 'verification'
+        t.dependsOn tasks.named('remapJar')
+        t.archiveBaseName = 'phimcconference-gametest'
+        t.archiveVersion = mcVersion
+        t.destinationDirectory = layout.buildDirectory.dir('libs')
+        t.from(tasks.named('remapJar').flatMap { it.archiveFile }.map { zipTree(it) }) {
+            exclude 'META-INF/MANIFEST.MF'
+            exclude 'fabric.mod.json'
+            exclude 'data/phimc/**'
+        }
+        t.from(new File(modDir, 'conference-resources'))
+        t.from(new File(modDir, 'conference-descriptor/gametest.fabric.mod.json')) {
+            rename { 'fabric.mod.json' }
+            expand('mod_version': modVersion)
+        }
+    }
+    tasks.register('conferenceDist', Copy) {
+        dependsOn tasks.named('conferenceJar')
+        from tasks.named('conferenceJar').flatMap { it.archiveFile }
+        into new File(modDir, 'dist')
+    }
+    tasks.named('assemble') { dependsOn tasks.named('conferenceDist') }
+}

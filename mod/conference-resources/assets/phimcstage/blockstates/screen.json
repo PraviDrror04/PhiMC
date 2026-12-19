@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "phimcstage:block/screen",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "phimcstage:block/screen",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "phimcstage:block/screen",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "phimcstage:block/screen",
+      "y": 270
+    }
+  }
+}

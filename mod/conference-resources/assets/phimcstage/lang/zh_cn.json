@@ -1,0 +1,7 @@
+{
+  "block.phimcstage.screen": "大会 LED 屏幕",
+  "block.phimcstage.speaker": "舞台空间音响",
+  "itemGroup.phimcstage.conference": "PhiMC 大会设施",
+  "key.phimcstage.control": "大会控制台",
+  "category.phimcstage": "PhiMC 大会"
+}
